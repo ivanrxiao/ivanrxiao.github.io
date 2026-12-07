@@ -131,12 +131,14 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
   padding: 0.75rem 0 1.25rem; overflow: hidden;
 }
 .zoom-stage { flex: none; will-change: transform; }
+.zoom-frame, .zoom-ui {
+  /* as wide as the text column; narrower on short screens so the map and caption both fit */
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--page) - 2 * var(--gutter)), calc((100vh - var(--nav-h) - 13rem) * 2.4925));
+  width: min(calc(100% - 2 * var(--gutter)), calc(var(--page) - 2 * var(--gutter)), calc((100svh - var(--nav-h) - 13rem) * 2.4925));
+  margin-left: auto; margin-right: auto;
+}
 .zoom-frame {
-  /* the map runs wider than the text column */
-  width: min(calc(100% - 2 * var(--gutter)), 110rem, calc((100vh - var(--nav-h) - 13rem) * 2.4925));
-  width: min(calc(100% - 2 * var(--gutter)), 110rem, calc((100svh - var(--nav-h) - 13rem) * 2.4925));
-  margin: 0 auto; flex: none;
-  aspect-ratio: 154.533 / 62; background: var(--land);
+  flex: none; aspect-ratio: 154.533 / 62; background: var(--land);
   outline: 1px solid var(--rule-strong); outline-offset: -1px;
 }
 .zoom-svg { width: 100%; height: 100%; }
@@ -413,7 +415,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
             </g>
           </svg>
         </div>
-      <div class="wrap zoom-ui">
+      <div class="zoom-ui">
           <div class="zoom-steps">
             <span class="zoom-track" aria-hidden="true"><span></span></span>
             <ol>
@@ -1069,9 +1071,10 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
     const settle = () => {
       const cs = getComputedStyle(pin), nav = $('.nav').offsetHeight;
       const slack = Math.max(0, (pin.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stage.offsetHeight) / 2);
-      const r = zoom.getBoundingClientRect(), span = Math.max(1, 2 * slack);
+      const r = zoom.getBoundingClientRect(), start = r.top + scrollY - nav;
+      const rise = Math.max(slack, Math.min(2 * slack, start), 1), fall = Math.max(1, 2 * slack);
       const before = r.top - nav, after = nav + pin.offsetHeight - r.bottom;
-      const y = before > 0 ? -slack * clamp(before / span) : after > 0 ? slack * clamp(after / span) : 0;
+      const y = before > 0 ? -slack * clamp(before / rise) : after > 0 ? slack * clamp(after / fall) : 0;
       stage.style.transform = Math.abs(y) < 0.5 ? '' : `translate3d(0, ${y.toFixed(1)}px, 0)`;
     };
     let queued = false;
