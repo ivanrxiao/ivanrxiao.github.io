@@ -119,26 +119,18 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
   .hero-photo { width: 6.5rem; margin-bottom: 1.4rem; align-self: start; }
 }
 
-/* ---------- Three scales: scroll zoom (desktop) and static panels (fallback) ---------- */
+/* ---------- Three scales: zooming map (desktop) and static panels (fallback) ---------- */
 #a-street text, #a-city text, #a-region text { font-family: var(--font) !important; font-weight: 650; letter-spacing: -0.01em; }
 
-.zoom { display: none; position: relative; height: 300vh; }
-.zoom-pin {
-  position: sticky; top: var(--nav-h);
-  height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h));
-  display: flex; flex-direction: column;
-  justify-content: center; justify-content: safe center;   /* keep the map in the middle of the screen */
-  padding: 0.75rem 0 1.25rem; overflow: hidden;
-}
-.zoom-stage { flex: none; will-change: transform; }
+.zoom { display: none; padding-top: 0.75rem; }
 .zoom-frame, .zoom-ui {
-  /* as wide as the text column; narrower on short screens so the map and caption both fit */
+  /* as wide as the text column; narrower on short screens so the map and caption fit on one screen */
   width: min(calc(100% - 2 * var(--gutter)), calc(var(--page) - 2 * var(--gutter)), calc((100vh - var(--nav-h) - 13rem) * 2.4925));
   width: min(calc(100% - 2 * var(--gutter)), calc(var(--page) - 2 * var(--gutter)), calc((100svh - var(--nav-h) - 13rem) * 2.4925));
   margin-left: auto; margin-right: auto;
 }
 .zoom-frame {
-  flex: none; aspect-ratio: 154.533 / 62; background: var(--land);
+  aspect-ratio: 154.533 / 62; background: var(--land);
   outline: 1px solid var(--rule-strong); outline-offset: -1px;
 }
 .zoom-svg { width: 100%; height: 100%; }
@@ -170,8 +162,8 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 @media (min-width: 861px) {
   .scales { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
 }
-/* the scroll zoom needs a landscape screen; portrait screens get the three panels */
-@media (min-width: 761px) and (min-height: 600px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+/* phones and reduced motion get the three panels */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .js .zoom { display: block; }
   .js .scales { display: none; }
 }
@@ -396,10 +388,8 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 
 <section id="research" aria-label="Research at three scales">
   <div class="zoom">
-    <div class="zoom-pin">
-      <div class="zoom-stage">
-        <div class="zoom-frame">
-          <svg class="zoom-svg" viewBox="382.721758 41.898545 0.990078 0.397227" preserveAspectRatio="xMidYMid slice" role="img"
+    <div class="zoom-frame">
+      <svg class="zoom-svg" viewBox="382.721758 41.898545 0.990078 0.397227" preserveAspectRatio="xMidYMid slice" role="img"
                aria-label="Map that zooms out in three steps: a street with a loading zone and a double-parked truck, then the city around it with warehouses and zoning areas, then the region with a port, highways, truck charging sites, and substations.">
             <use id="zr" href="#p-region"/>
             <g transform="translate(381.566667 38.379465) scale(0.110008628) translate(-167.533333 -12.500000)">
@@ -414,9 +404,9 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
               <g transform="translate(178.033333 44.489129) scale(0.058239862) translate(-0.000000 -12.500000)"><use id="zas" href="#a-street"/></g>
             </g>
           </svg>
-        </div>
-      <div class="zoom-ui">
-          <div class="zoom-steps">
+    </div>
+    <div class="zoom-ui">
+      <div class="zoom-steps">
             <span class="zoom-track" aria-hidden="true"><span></span></span>
             <ol>
               <li><button type="button" data-step="0" aria-current="step">Street</button></li>
@@ -424,13 +414,11 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
               <li><button type="button" data-step="2">Region</button></li>
             </ol>
           </div>
-          <div class="zoom-captions">
+      <div class="zoom-captions">
             <p class="is-on">Delivery trucks, ride-hailing vehicles, and private cars compete for the same curb. I simulate curb activity in downtown Los Angeles to test loading zones and off-street loading docks.</p>
             <p>Land use shapes where goods arrive and where drivers search for parking. I map parking search in New York and Los Angeles and code warehouse zoning rules across about 150 Southern California jurisdictions.</p>
             <p>Ports, warehouses, and highways tie cities into one freight network. I model how electric trucks route and charge across California, now with plug limits and grid capacity.</p>
           </div>
-      </div>
-      </div>
     </div>
   </div>
 
@@ -1020,33 +1008,28 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
   const ramp = (a, b, v) => clamp((v - a) / (b - a));
   const ease = t => -(Math.cos(Math.PI * t) - 1) / 2;
 
-  /* ---------- Scroll zoom: street, city, region ---------- */
+  /* ---------- Map that zooms out from street to city to region ---------- */
+  // Scrolling always moves the page. The map zooms out once on its own when it first comes
+  // into view, and the Street, City, and Region buttons move it to any of the three views.
   const zoom = $('.zoom');
-  const zoomMQ = matchMedia('(min-width: 761px) and (min-height: 600px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference)');
+  const zoomMQ = matchMedia('(min-width: 761px) and (prefers-reduced-motion: no-preference)');
   if (zoom) {
-    const svg = $('.zoom-svg', zoom), pin = $('.zoom-pin', zoom), stage = $('.zoom-stage', zoom);
+    const svg = $('.zoom-svg', zoom), frame = $('.zoom-frame', zoom);
     const el = id => document.getElementById(id);
     const L = { zr: el('zr'), zc: el('zc'), zs: el('zs'), zbr: el('zbr'), zbc: el('zbc'), zar: el('zar'), zac: el('zac'), zas: el('zas') };
     const steps = $$('.zoom-steps button', zoom), caps = $$('.zoom-captions p', zoom), fill = $('.zoom-track span', zoom);
     const ASP = 154.533333 / 62;
     const A = {x:382.721758,y:41.898545,w:0.990078}, B = {x:381.566667,y:38.379465,w:17.000000}, C = {x:335.066667,y:12.500000,w:154.533333};
-    // scroll progress: hold street, zoom to city, hold, zoom to region, hold
-    const K = [0.07, 0.43, 0.57, 0.93];
-    const STEP_AT = [0, (K[1] + K[2]) / 2, 1];
     const between = (s, b, t) => {
       const r = s.w / b.w, px = (s.x - r * b.x) / (1 - r), py = (s.y - r * b.y) / (1 - r), z = Math.pow(r, 1 - t);
       return { x: px + (b.x - px) * z, y: py + (b.y - py) * z, w: b.w * z };
     };
     const show = (node, o) => { node.style.opacity = o.toFixed(3); node.style.visibility = o < 0.002 ? 'hidden' : 'visible'; };
-    let current = -1;
-    const progress = () => {
-      const r = zoom.getBoundingClientRect(), nav = $('.nav').offsetHeight;
-      const run = zoom.offsetHeight - pin.offsetHeight;
-      return run > 0 ? clamp((nav - r.top) / run) : 0;
-    };
-    const draw = p => {
-      const seg2 = p >= K[2];
-      const t1 = ease(ramp(K[0], K[1], p)), t2 = ease(ramp(K[2], K[3], p));
+    // v runs from 0 (street) through 1 (city) to 2 (region)
+    let v = 0, current = -1;
+    const draw = to => {
+      v = to;
+      const seg2 = v > 1, t1 = ease(clamp(v)), t2 = ease(clamp(v - 1));
       const cam = seg2 ? between(B, C, t2) : between(A, B, t1);
       svg.setAttribute('viewBox', `${cam.x.toFixed(6)} ${cam.y.toFixed(6)} ${cam.w.toFixed(6)} ${(cam.w / ASP).toFixed(6)}`);
       show(L.zs, seg2 ? 0 : 1 - ramp(0.55, 0.92, t1));
@@ -1057,41 +1040,36 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
       show(L.zr, seg2 ? 1 : 0);
       show(L.zbr, seg2 ? ramp(0.3, 0.6, t2) : 0);
       show(L.zar, seg2 ? ramp(0.85, 1, t2) : 0);
-      fill.style.width = (p * 100).toFixed(2) + '%';
-      const step = p < (K[0] + K[1]) / 2 ? 0 : p < (K[2] + K[3]) / 2 ? 1 : 2;
+      fill.style.width = (v * 50).toFixed(2) + '%';
+      const step = Math.round(v);
       if (step !== current) {
         current = step;
         steps.forEach((b, i) => i === step ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
         caps.forEach((c, i) => c.classList.toggle('is-on', i === step));
       }
     };
-    // While pinned, the stage sits in the middle of the screen. Before it pins it rides up
-    // under the opening, and after it unpins it rides down onto the next section, so the
-    // centring space does not show as a gap.
-    const settle = () => {
-      const cs = getComputedStyle(pin), nav = $('.nav').offsetHeight;
-      const slack = Math.max(0, (pin.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stage.offsetHeight) / 2);
-      const r = zoom.getBoundingClientRect(), start = r.top + scrollY - nav;
-      const rise = Math.max(slack, Math.min(2 * slack, start), 1), fall = Math.max(1, 2 * slack);
-      const before = r.top - nav, after = nav + pin.offsetHeight - r.bottom;
-      const y = before > 0 ? -slack * clamp(before / rise) : after > 0 ? slack * clamp(after / fall) : 0;
-      stage.style.transform = Math.abs(y) < 0.5 ? '' : `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    let raf = 0, timer = 0, played = false;
+    const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+    const go = (to, msPerStep, then) => {
+      const from = v, ms = Math.max(1, Math.abs(to - from) * msPerStep), t0 = performance.now();
+      const tick = now => {
+        const k = clamp((now - t0) / ms);
+        draw(from + (to - from) * k);
+        if (k < 1) raf = requestAnimationFrame(tick);
+        else if (then) then();
+      };
+      raf = requestAnimationFrame(tick);
     };
-    let queued = false;
-    const onScroll = () => {
-      if (queued || !zoomMQ.matches) return;
-      queued = true;
-      requestAnimationFrame(() => { queued = false; draw(progress()); settle(); });
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
-    zoomMQ.addEventListener('change', onScroll);
-    steps.forEach((b, i) => b.addEventListener('click', () => {
-      const run = zoom.offsetHeight - pin.offsetHeight, nav = $('.nav').offsetHeight;
-      const top = zoom.getBoundingClientRect().top + scrollY - nav + STEP_AT[i] * run;
-      scrollTo({ top: Math.round(top), behavior: 'smooth' });
-    }));
-    onScroll();
+    const wait = (ms, then) => { timer = setTimeout(then, ms); };
+    steps.forEach((b, i) => b.addEventListener('click', () => { played = true; stop(); go(i, 1300); }));
+    const io = new IntersectionObserver(entries => {
+      if (played || !zoomMQ.matches || !entries.some(e => e.isIntersecting)) return;
+      played = true;
+      io.disconnect();
+      wait(900, () => go(1, 2000, () => wait(1800, () => go(2, 2000))));
+    }, { threshold: 0.6 });
+    io.observe(frame);
+    draw(0);
   }
 
   /* ---------- Curb: deliveries by hour ---------- */
