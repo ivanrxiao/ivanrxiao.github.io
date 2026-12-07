@@ -44,7 +44,8 @@
   --nav-h: 3.5rem;
   --page: 76rem;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
-  --measure: 38rem;
+  --measure: 36rem;
+  --section: clamp(4.5rem, 11vh, 7rem);   /* space between sections */
   color-scheme: light;
 }
 
@@ -53,7 +54,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-h) + 1
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
-  font-family: var(--font); font-size: 1.125rem; line-height: 1.6;
+  font-family: var(--font); font-size: 1.0625rem; line-height: 1.6;
 }
 img, svg { display: block; max-width: 100%; }
 p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
@@ -89,36 +90,52 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 }
 .nav-cv:hover { color: #fff; background: var(--blue-deep); }
 
-/* ---------- Opening ---------- */
-.hero { padding-top: clamp(2rem, 5vh, 4rem); padding-bottom: clamp(1.25rem, 3vh, 2rem); }
+/* ---------- Opening: name and text on the left, portrait on the right ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name photo" "lead photo" "role photo" "links photo";
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: clamp(2rem, 6vw, 5rem);
+  padding-top: clamp(2rem, 5.5vh, 4rem); padding-bottom: clamp(1.25rem, 3.5vh, 2.25rem);
+}
 .hero h1 {
-  font-size: clamp(2.9rem, 7.4vw, 6.4rem); font-weight: 800;
+  grid-area: name; align-self: end;
+  font-size: clamp(2.6rem, 6.2vw, 5.4rem); font-weight: 800;
   letter-spacing: -0.025em; line-height: 0.95;
 }
-.hero-body { margin-top: clamp(1rem, 2.2vh, 1.4rem); display: grid; gap: 1.1rem 4rem; align-items: end; }
 .hero-lead {
-  max-width: 30ch;
-  font-size: clamp(1.35rem, 2.3vw, 1.95rem); line-height: 1.25; font-weight: 420; letter-spacing: -0.01em;
+  grid-area: lead; margin-top: clamp(0.9rem, 2vh, 1.3rem); max-width: 30ch; text-wrap: balance;
+  font-size: clamp(1.3rem, 2.2vw, 1.85rem); line-height: 1.25; font-weight: 420; letter-spacing: -0.01em;
 }
-.hero-meta { display: grid; gap: 0.6rem; }
-@media (min-width: 900px) { .hero-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
-.hero-role { color: var(--slate); font-size: 1rem; line-height: 1.45; max-width: 44ch; }
-.hero-links { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 1rem; }
+.hero-role { grid-area: role; margin-top: 1.1rem; color: var(--slate); font-size: 1rem; line-height: 1.45; max-width: 46ch; }
+.hero-links { grid-area: links; margin-top: 0.55rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 1rem; }
+.hero-photo {
+  grid-area: photo; align-self: end;
+  width: clamp(9rem, 19vw, 16.5rem); height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: 6px; background: var(--land);
+}
+@media (max-width: 640px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "name" "lead" "role" "links"; grid-template-rows: none; }
+  .hero-photo { width: 6.5rem; margin-bottom: 1.4rem; align-self: start; }
+}
 
 /* ---------- Three scales: scroll zoom (desktop) and static panels (fallback) ---------- */
 #a-street text, #a-city text, #a-region text { font-family: var(--font) !important; font-weight: 650; letter-spacing: -0.01em; }
 
-.zoom { display: none; position: relative; height: 330vh; }
+.zoom { display: none; position: relative; height: 300vh; }
 .zoom-pin {
   position: sticky; top: var(--nav-h);
   height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h));
-  padding-top: 0.75rem; overflow: hidden;
+  display: flex; flex-direction: column;
+  justify-content: center; justify-content: safe center;   /* keep the map in the middle of the screen */
+  padding: 0.75rem 0 1.25rem; overflow: hidden;
 }
+.zoom-stage { flex: none; will-change: transform; }
 .zoom-frame {
-  /* the map runs wider than the text column, up to 85rem */
-  width: min(calc(100% - 2 * var(--gutter)), 85rem, calc((100vh - var(--nav-h) - 13rem) * 2.4925));
-  width: min(calc(100% - 2 * var(--gutter)), 85rem, calc((100svh - var(--nav-h) - 13rem) * 2.4925));
-  margin: 0 auto;
+  /* the map runs wider than the text column */
+  width: min(calc(100% - 2 * var(--gutter)), 110rem, calc((100vh - var(--nav-h) - 13rem) * 2.4925));
+  width: min(calc(100% - 2 * var(--gutter)), 110rem, calc((100svh - var(--nav-h) - 13rem) * 2.4925));
+  margin: 0 auto; flex: none;
   aspect-ratio: 154.533 / 62; background: var(--land);
   outline: 1px solid var(--rule-strong); outline-offset: -1px;
 }
@@ -138,12 +155,12 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 .zoom-steps button:hover { color: var(--ink); }
 .zoom-captions { display: grid; margin-top: 0.7rem; }
 .zoom-captions p {
-  grid-area: 1 / 1; max-width: var(--measure); font-size: 1.06rem; line-height: 1.55;
+  grid-area: 1 / 1; max-width: 40rem; font-size: 1.06rem; line-height: 1.55;
   opacity: 0; transition: opacity 0.35s ease;
 }
 .zoom-captions p.is-on { opacity: 1; }
 
-.scales { display: grid; gap: 2.5rem; padding-top: 0.5rem; padding-bottom: 1rem; }
+.scales { display: grid; gap: 2.5rem; padding-top: 0.5rem; }
 .scale { display: grid; gap: 0.9rem; min-width: 0; align-content: start; }
 .scale svg { width: 100%; height: auto; background: var(--land); outline: 1px solid var(--rule-strong); outline-offset: -1px; }
 .scale h2 { font-size: 1.15rem; font-weight: 800; }
@@ -151,36 +168,51 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 @media (min-width: 861px) {
   .scales { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
 }
-@media (min-width: 761px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+/* the scroll zoom needs a landscape screen; portrait screens get the three panels */
+@media (min-width: 761px) and (min-height: 600px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
   .js .zoom { display: block; }
   .js .scales { display: none; }
 }
 
-/* ---------- Findings ---------- */
-.finding { padding-top: clamp(5rem, 14vh, 9rem); }
-.finding + .finding { padding-top: clamp(6rem, 16vh, 10rem); }
-.finding-grid { display: grid; gap: 2rem 0; }
-.scale-tag { display: flex; align-items: center; gap: 0.7rem; font-size: 0.98rem; font-weight: 700; color: var(--slate); }
+/* ---------- Findings: headline across the page, then text beside the figure ---------- */
+.finding { padding-top: var(--section); }
+.finding-grid {
+  display: grid; row-gap: 1.1rem;
+  grid-template-areas: "tag" "head" "body" "paper" "fig" "legend" "credit";
+}
+.scale-tag { grid-area: tag; display: flex; align-items: center; gap: 0.7rem; font-size: 0.98rem; font-weight: 700; color: var(--slate); }
 .scale-tag svg { width: 4.6rem; height: auto; outline: 1px solid var(--rule-strong); outline-offset: -1px; background: var(--land); }
 .finding h2 {
-  margin-top: 0.9rem; font-size: clamp(2rem, 3.7vw, 3.15rem); font-weight: 780;
-  letter-spacing: -0.02em; line-height: 1.04;
+  grid-area: head; max-width: 24ch; margin-bottom: 0.9rem;
+  font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 780;
+  letter-spacing: -0.02em; line-height: 1.05;
 }
-.finding-text { display: grid; gap: 1rem; align-content: start; max-width: var(--measure); }
-.paper { font-size: 0.95rem; color: var(--slate); line-height: 1.5; }
+.f-body { grid-area: body; display: grid; gap: 1rem; align-content: start; max-width: var(--measure); }
+.f-body2 { grid-area: body2; display: grid; gap: 1rem; align-content: start; max-width: var(--measure); }
+.f-body2 > .paper { grid-area: auto; margin-top: 0.25rem; }
+.paper { grid-area: paper; font-size: 0.95rem; color: var(--slate); line-height: 1.5; max-width: var(--measure); }
 .paper a { font-weight: 600; }
+.f-fig { grid-area: fig; display: grid; gap: 0.9rem; align-content: start; min-width: 0; }
+.f-legend { grid-area: legend; }
+.f-credit { grid-area: credit; }
+.finding--wide .finding-grid { grid-template-areas: "tag" "head" "body" "body2" "fig"; }
 @media (min-width: 900px) {
-  .finding-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: clamp(2.5rem, 5vw, 5rem); }
-  .finding--wide .finding-grid { grid-template-rows: auto auto; }
-  .finding-head { grid-column: 1; }
-  .finding-grid > .finding-text { grid-column: 1; }
-  .finding-grid > .fig { grid-column: 2; grid-row: 1 / span 2; }
-  .finding--wide .finding-grid > .finding-text { grid-column: 2; grid-row: 1; padding-top: 2.6rem; }
-  .finding--wide .finding-grid > .fig { grid-column: 1 / -1; grid-row: 2; }
+  /* the empty row in the middle takes up any height difference, so both columns end together */
+  .finding-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto auto auto 1fr auto auto;
+    grid-template-areas: "tag tag" "head head" "body fig" "paper fig" ". fig" "legend fig" "credit fig";
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+  }
+  .finding--wide .finding-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "tag tag" "head head" "body body2" "fig fig";
+  }
+  .finding--wide .f-fig { margin-top: 1.2rem; }
 }
 
 /* Shared figure parts */
-.fig { display: grid; gap: 0.9rem; align-content: start; min-width: 0; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; }
 .seg button, .filters button {
   border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink);
@@ -191,7 +223,7 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 .seg button:hover, .filters button:hover { border-color: var(--ink); }
 .seg button[aria-pressed="true"], .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .credit { font-size: 0.82rem; line-height: 1.5; color: var(--slate); max-width: 46rem; }
-.legend { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--slate); }
+.legend { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--slate); max-width: 34rem; }
 .legend-title { color: var(--ink); font-weight: 600; }
 .ramp { height: 0.6rem; border-radius: 2px; }
 .ramp-rdylbu { background: linear-gradient(90deg, #333696, #5184bd, #8fc2dd, #d4ecf4, #fefebf, #ffd284, #f78e53, #e04030, #a20223); }
@@ -200,6 +232,7 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
 .ticks span.start { transform: none; }
 .ticks span.end { transform: translateX(-100%); }
+.legend-note { margin-top: 0.35rem; }
 
 /* Curb illustration */
 .curb-svg { width: 100%; height: auto; outline: 1px solid var(--rule-strong); outline-offset: -1px; }
@@ -208,6 +241,7 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 .truck-flag { fill: none; stroke: var(--amber); stroke-width: 4; opacity: 0; transition: opacity 0.3s ease; }
 .truck.is-double .truck-flag { opacity: 1; }
 .curb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 2rem; }
+.curb-foot { display: grid; gap: 0.6rem 3rem; align-items: start; }
 .curb-readout { font-size: 1.06rem; line-height: 1.45; max-width: 44rem; min-height: 3em; }
 .curb-readout b { font-weight: 750; }
 .key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 0.85rem; color: var(--slate); }
@@ -216,6 +250,7 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 .key .k-zone { background: var(--amber-light); outline: 1.5px dashed var(--amber-deep); outline-offset: -1.5px; }
 .key .k-truck { background: linear-gradient(90deg, var(--blue) 74%, var(--blue-deep) 74%); }
 .key .k-double { background: linear-gradient(90deg, var(--blue) 74%, var(--blue-deep) 74%); outline: 2.5px solid var(--amber); outline-offset: 1px; }
+@media (min-width: 900px) { .curb-foot { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .curb-foot .credit { padding-top: 0.2rem; } }
 @media (max-width: 640px) { .curb-block { display: none; } }
 
 /* Parking: measured vs estimated */
@@ -245,35 +280,36 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 .compare-tag.is-right { right: 0.75rem; }
 
 /* Charging: depot vs public */
-.swap { position: relative; max-width: 30rem; }
-.swap img { width: 100%; height: auto; }
+.swap { position: relative; max-width: 31rem; }
+.swap img { width: 100%; height: auto; transition: opacity 0.35s ease; }
 .swap img + img { position: absolute; inset: 0; }
-.swap img { transition: opacity 0.35s ease; }
 .swap img:not(.is-on) { opacity: 0; }
-.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; }
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; max-width: 31rem; }
 .readout dt { font-size: 0.85rem; line-height: 1.3; color: var(--slate); }
 .readout dd { margin-top: 0.25rem; font-size: 1.7rem; font-weight: 760; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .widths { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.1rem; }
 .widths span { display: inline-flex; align-items: center; gap: 0.45rem; font-variant-numeric: tabular-nums; }
 .widths i { display: inline-block; width: 1.8rem; background: #5f5a55; border-radius: 3px; }
-.legend-2 { gap: 1rem 2rem; max-width: 38rem; }
-.legend-note { grid-column: 1 / -1; }
-@media (min-width: 600px) { .legend-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ---------- Reference sections ---------- */
-.ref { padding-top: clamp(5rem, 12vh, 8rem); }
-.ref > .wrap { display: grid; gap: 1.75rem; }
-.ref h2 { font-size: clamp(1.8rem, 2.8vw, 2.4rem); font-weight: 780; letter-spacing: -0.015em; line-height: 1.1; }
-.ref h3 { font-size: 1.12rem; font-weight: 750; margin-bottom: 0.9rem; }
-.ref-lead { max-width: var(--measure); }
+/* ---------- Reference sections: title column on the left, list on the right ---------- */
+.ref { padding-top: var(--section); }
+.ref-grid {
+  display: grid; gap: 1.75rem 0; padding-top: 2.25rem;
+  /* a rule as wide as the text, not the padded box */
+  background: linear-gradient(var(--rule), var(--rule)) center top / calc(100% - 2 * var(--gutter)) 1px no-repeat;
+}
+.ref-head { display: grid; gap: 1.1rem; align-content: start; }
+.ref h2 { font-size: clamp(1.8rem, 2.6vw, 2.3rem); font-weight: 780; letter-spacing: -0.015em; line-height: 1.1; }
+.ref-note { color: var(--slate); font-size: 0.95rem; line-height: 1.5; max-width: 34rem; }
+.ref-body { display: grid; gap: 2.75rem; min-width: 0; }
+.ref h3 { font-size: 1.1rem; font-weight: 750; margin-bottom: 1rem; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.group { border-top: 1px solid var(--rule); padding-top: 1.4rem; }
 .group[hidden] { display: none; }
-.rows { display: grid; gap: 1.25rem; }
-.rows > li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1.25rem; }
+.rows { display: grid; gap: 1.3rem; }
+.rows > li { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); column-gap: 1.25rem; }
 .rows > li[hidden] { display: none; }
 .when { color: var(--slate); font-size: 0.95rem; font-variant-numeric: tabular-nums; padding-top: 0.1rem; }
-.what { display: grid; gap: 0.15rem; max-width: 46rem; }
+.what { display: grid; gap: 0.15rem; max-width: 50rem; }
 .title { font-weight: 650; line-height: 1.4; }
 a.title { color: var(--ink); text-decoration-color: var(--rule-strong); }
 a.title:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
@@ -281,28 +317,26 @@ a.title:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
 .meta b { color: var(--ink); font-weight: 700; }
 .desc { font-size: 0.98rem; margin-top: 0.25rem; }
 .on-page { font-size: 0.9rem; font-weight: 600; }
-.note { color: var(--slate); font-size: 0.9rem; }
-.interests { display: grid; gap: 0.35rem 2.5rem; max-width: 46rem; }
+.note { color: var(--slate); font-size: 0.9rem; margin-top: 1rem; }
+.interests { display: grid; gap: 0.35rem; }
 .interests li { padding-left: 1rem; position: relative; }
 .interests li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 0.38rem; height: 0.38rem; background: var(--slate); border-radius: 1px; }
-
-.about { display: grid; gap: 2rem; }
-.about-photo { width: 10rem; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--land); }
-.about-text { display: grid; gap: 1rem; max-width: var(--measure); }
-.contact { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem 1.25rem; max-width: 46rem; }
+.prose { display: grid; gap: 1rem; max-width: var(--measure); }
+.contact { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); gap: 0.5rem 1.25rem; max-width: 46rem; }
 .contact dt { color: var(--slate); }
 .contact dd { overflow-wrap: anywhere; }
-@media (min-width: 900px) {
-  .about { grid-template-columns: 10rem minmax(0, 1fr); column-gap: 3rem; }
+@media (min-width: 960px) {
+  .ref-grid { grid-template-columns: 14rem minmax(0, 1fr); column-gap: clamp(2.5rem, 5vw, 5rem); }
+  .ref-head { position: sticky; top: calc(var(--nav-h) + 2rem); align-self: start; }
+  .filters { flex-direction: column; align-items: flex-start; }
 }
 
-footer { margin-top: clamp(5rem, 12vh, 8rem); border-top: 1px solid var(--rule); color: var(--slate); font-size: 0.85rem; }
+footer { margin-top: var(--section); border-top: 1px solid var(--rule); color: var(--slate); font-size: 0.85rem; }
 footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.35rem; }
 
 @media (max-width: 760px) {
   .nav-links { display: none; }
   .nav-cv { margin-left: auto; }
-  body { font-size: 1.0625rem; }
   .rows > li, .contact { grid-template-columns: minmax(0, 1fr); row-gap: 0.1rem; }
   .contact dd { margin-bottom: 0.6rem; }
   .readout dd { font-size: 1.4rem; }
@@ -347,23 +381,21 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 
 <section class="hero wrap" id="top">
   <h1>Runhua (Ivan) Xiao</h1>
-  <div class="hero-body">
   <p class="hero-lead">I study urban freight at three scales: the curb, the city, and the region.</p>
-  <div class="hero-meta">
-    <p class="hero-role">Postdoctoral Scholar–Research Associate, Sol Price School of Public Policy and METRANS, University of Southern California</p>
-    <ul class="hero-links">
-      <li><a href="Runhua_Xiao_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a></li>
-      <li><a href="mailto:runhuaxi@usc.edu">runhuaxi@usc.edu</a></li>
-      <li><a href="https://scholar.google.com/citations?user=SpirrD0AAAAJ">Google Scholar</a></li>
-      <li><a href="https://www.linkedin.com/in/ivanrxiao">LinkedIn</a></li>
-    </ul>
-  </div>
-  </div>
+  <p class="hero-role">Postdoctoral Scholar–Research Associate, Sol Price School of Public Policy and METRANS, University of Southern California</p>
+  <ul class="hero-links">
+    <li><a href="Runhua_Xiao_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a></li>
+    <li><a href="mailto:runhuaxi@usc.edu">runhuaxi@usc.edu</a></li>
+    <li><a href="https://scholar.google.com/citations?user=SpirrD0AAAAJ">Google Scholar</a></li>
+    <li><a href="https://www.linkedin.com/in/ivanrxiao">LinkedIn</a></li>
+  </ul>
+  <img class="hero-photo" src="photo.jpg" width="480" height="480" alt="Portrait of Runhua (Ivan) Xiao">
 </section>
 
 <section id="research" aria-label="Research at three scales">
   <div class="zoom">
     <div class="zoom-pin">
+      <div class="zoom-stage">
         <div class="zoom-frame">
           <svg class="zoom-svg" viewBox="382.721758 41.898545 0.990078 0.397227" preserveAspectRatio="xMidYMid slice" role="img"
                aria-label="Map that zooms out in three steps: a street with a loading zone and a double-parked truck, then the city around it with warehouses and zoning areas, then the region with a port, highways, truck charging sites, and substations.">
@@ -396,6 +428,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
             <p>Ports, warehouses, and highways tie cities into one freight network. I model how electric trucks route and charge across California, now with plug limits and grid capacity.</p>
           </div>
       </div>
+      </div>
     </div>
   </div>
 
@@ -421,16 +454,16 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 <!-- Street: curb digital twin -->
 <section class="finding finding--wide" id="finding-curb" aria-labelledby="f-curb">
   <div class="wrap finding-grid">
-    <div class="finding-head">
-      <p class="scale-tag"><svg viewBox="0 12.5 154.533 62" aria-hidden="true"><use href="#p-street"/></svg>Street</p>
-      <h2 id="f-curb">Enough loading space in total does not stop double parking.</h2>
-    </div>
-    <div class="finding-text">
+    <p class="scale-tag"><svg viewBox="0 12.5 154.533 62" aria-hidden="true"><use href="#p-street"/></svg>Street</p>
+    <h2 id="f-curb">Enough loading space in total does not stop double parking.</h2>
+    <div class="f-body">
       <p>A traffic microsimulation (SUMO) of downtown Los Angeles simulates 209 delivery stops built from business registry, employment, and curb inventory data. Even when the loading zones together could serve every delivery, mismatches across blocks and hours of the day still cause widespread double parking.</p>
+    </div>
+    <div class="f-body2">
       <p>Reallocating loading zones, sharing off-street loading docks, and shifting deliveries off-peak all reduce illegal parking.</p>
       <p class="paper">Xiao, Giuliano, and Chen. <i>Why illegal parking? A Los Angeles case study exploring supply and demand for urban freight deliveries.</i> Accepted for lectern presentation, TRB Annual Meeting, January 2027.</p>
     </div>
-    <figure class="fig">
+    <figure class="f-fig">
       <div class="curb-bar">
         <div class="seg" role="group" aria-label="Time of day">
           <button type="button" data-hour="8" aria-pressed="false">8 am</button>
@@ -541,8 +574,10 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 <g class="truck" data-block="C" data-i="1"><rect class="truck-flag" x="-4" y="-4" width="78" height="38" rx="6"/><rect x="0" y="0" width="70" height="30" rx="3" fill="#2b68a8"/><rect x="52" y="0" width="18" height="30" rx="3" fill="#1c4877"/></g>
 <g class="truck" data-block="C" data-i="2"><rect class="truck-flag" x="-4" y="-4" width="78" height="38" rx="6"/><rect x="0" y="0" width="70" height="30" rx="3" fill="#2b68a8"/><rect x="52" y="0" width="18" height="30" rx="3" fill="#1c4877"/></g>
       </svg>
-      <p class="curb-readout" id="curb-readout" aria-live="polite"></p>
-      <figcaption class="credit">Schematic drawing with hypothetical arrivals, not model output.</figcaption>
+      <div class="curb-foot">
+        <p class="curb-readout" id="curb-readout" aria-live="polite"></p>
+        <figcaption class="credit">Schematic drawing with hypothetical arrivals, not model output.</figcaption>
+      </div>
     </figure>
   </div>
 </section>
@@ -550,16 +585,14 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 <!-- City: parking search -->
 <section class="finding" id="finding-parking" aria-labelledby="f-parking">
   <div class="wrap finding-grid">
-    <div class="finding-head">
-      <p class="scale-tag"><svg viewBox="167.533 12.5 154.533 62" aria-hidden="true"><use href="#p-city"/></svg>City</p>
-      <h2 id="f-parking">Sparse GPS data can map parking search across a whole city.</h2>
-    </div>
-    <div class="finding-text">
+    <p class="scale-tag"><svg viewBox="167.533 12.5 154.533 62" aria-hidden="true"><use href="#p-city"/></svg>City</p>
+    <h2 id="f-parking">Sparse GPS data can map parking search across a whole city.</h2>
+    <div class="f-body">
       <p>GPS data record how long drivers search for parking, but only where tracked vehicles happened to search. A prediction framework fills the gaps with land use, business, and population data and estimates search time for every 400-meter cell. In New York, 4,569 measured locations support estimates for 9,602 cells; in Los Angeles, 3,190 support about 15,000.</p>
       <p>Residential and retail floor area and hotel and restaurant jobs are the most significant factors in search time. Passenger pickups and drop-offs and commercial deliveries also add to parking search.</p>
-      <p class="paper">Xiao and Jaller (2025). <a href="https://doi.org/10.1007/s11116-023-10455-4">Prediction framework for parking search cruising time and emissions in dense urban areas</a>. <i>Transportation</i>, 52(4), 1289–1317.</p>
     </div>
-    <figure class="fig parking-fig">
+    <p class="paper">Xiao and Jaller (2025). <a href="https://doi.org/10.1007/s11116-023-10455-4">Prediction framework for parking search cruising time and emissions in dense urban areas</a>. <i>Transportation</i>, 52(4), 1289–1317.</p>
+    <figure class="f-fig" aria-describedby="parking-credit">
       <div class="seg" role="group" aria-label="City">
         <button type="button" data-city="nyc" aria-pressed="true">New York</button>
         <button type="button" data-city="la" aria-pressed="false">Los Angeles</button>
@@ -572,71 +605,67 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
         <span class="compare-tag is-left" aria-hidden="true">Measured</span>
         <span class="compare-tag is-right" aria-hidden="true">Estimated</span>
       </div>
-      <div class="legend">
-        <p class="legend-title">Average parking search time, minutes</p>
-        <div class="ramp ramp-rdylbu"></div>
-        <div class="ticks" data-ticks></div>
-        <p>Measured: GPS data on vehicles searching for parking, April to October 2020, in 153-meter cells. Estimated: model prediction on a 400-meter grid.</p>
-      </div>
-      <figcaption class="credit">Maps from Xiao and Jaller (2025), Fig. 5, CC BY 4.0. Cropped, with titles and color bars replaced by the legend above. Map tiles by Stamen Design (CC BY 3.0); map data © OpenStreetMap contributors.</figcaption>
     </figure>
+    <div class="legend f-legend">
+      <p class="legend-title">Average parking search time, minutes</p>
+      <div class="ramp ramp-rdylbu"></div>
+      <div class="ticks" data-ticks></div>
+      <p class="legend-note">Measured: GPS data on vehicles searching for parking, April to October 2020, in 153-meter cells. Estimated: model prediction on a 400-meter grid.</p>
+    </div>
+    <p class="credit f-credit" id="parking-credit">Maps from Xiao and Jaller (2025), Fig. 5, CC BY 4.0. Cropped, with titles and color bars replaced by the legend. Map tiles by Stamen Design (CC BY 3.0); map data © OpenStreetMap contributors.</p>
   </div>
 </section>
 
 <!-- Region: truck charging -->
 <section class="finding" id="finding-charging" aria-labelledby="f-charging">
   <div class="wrap finding-grid">
-    <div class="finding-head">
-      <p class="scale-tag"><svg viewBox="335.067 12.5 154.533 62" aria-hidden="true"><use href="#p-region"/></svg>Region</p>
-      <h2 id="f-charging">Where electric trucks charge changes how far they drive empty.</h2>
-    </div>
-    <div class="finding-text">
+    <p class="scale-tag"><svg viewBox="335.067 12.5 154.533 62" aria-hidden="true"><use href="#p-region"/></svg>Region</p>
+    <h2 id="f-charging">Where electric trucks charge changes how far they drive empty.</h2>
+    <div class="f-body">
       <p>A routing model for battery-electric trucks, informed by more than 4.3 million California truckload records, compares charging strategies with 80 percent of trucks battery-electric.</p>
       <p>Under mid- and long-haul corridor demand, 10 kW depot charging alone raises empty (deadhead) miles by 10.5% over the diesel baseline. Switching to 350 kW public fast charging cuts deadhead miles by 5.1% and charging stops by 13.8%, and spreads charging across 201 sites instead of 45.</p>
+    </div>
+    <p class="paper">Xiao, Jaller, Pahwa, and Cunha (2026). <a href="https://doi.org/10.1016/j.trd.2026.105631">Route-informed planning for medium- and heavy-duty truck charging infrastructure in California</a>. <i>Transportation Research Part D</i>, 161, 105631.</p>
+    <figure class="f-fig" aria-describedby="charging-credit">
       <div class="seg" role="group" aria-label="Charging strategy">
         <button type="button" data-mode="depot" aria-pressed="true">Depot charging, 10 kW</button>
         <button type="button" data-mode="public" aria-pressed="false">Public fast charging, 350 kW</button>
+      </div>
+      <div class="swap">
+        <img class="is-on" data-mode="depot" src="img/charging-depot.webp" width="475" height="508" alt="California map of truck route legs between regions under 10 kW depot charging, colored by battery-electric share">
+        <img data-mode="public" src="img/charging-public.webp" width="475" height="508" alt="The same map under 350 kW public fast charging">
       </div>
       <dl class="readout" aria-live="polite">
         <div><dt>Empty miles vs. diesel</dt><dd data-depot="+10.5%" data-public="+4.9%">+10.5%</dd></div>
         <div><dt>Charging stops</dt><dd data-depot="1,672" data-public="1,441">1,672</dd></div>
         <div><dt>Charging sites in use</dt><dd data-depot="45" data-public="201">45</dd></div>
       </dl>
-      <p class="paper">Xiao, Jaller, Pahwa, and Cunha (2026). <a href="https://doi.org/10.1016/j.trd.2026.105631">Route-informed planning for medium- and heavy-duty truck charging infrastructure in California</a>. <i>Transportation Research Part D</i>, 161, 105631.</p>
-    </div>
-    <figure class="fig charge-fig">
-      <div class="swap">
-        <img class="is-on" data-mode="depot" src="img/charging-depot.webp" width="475" height="508" alt="California map of truck route legs between regions under 10 kW depot charging, colored by battery-electric share">
-        <img data-mode="public" src="img/charging-public.webp" width="475" height="508" alt="The same map under 350 kW public fast charging">
-      </div>
-      <div class="legend legend-2">
-        <div class="legend">
-          <p class="legend-title">Battery-electric share of route legs on each link</p>
-          <div class="ramp ramp-cividis"></div>
-          <div class="ticks"><span class="start" style="left:0">0</span><span style="left:50%">50%</span><span class="end" style="left:100%">100%</span></div>
-        </div>
-        <div class="legend">
-          <p class="legend-title">Line width: route legs between regions</p>
-          <div class="widths"><span><i style="height:3px"></i>25</span><span><i style="height:6px"></i>100</span><span><i style="height:10px"></i>500</span><span><i style="height:13px"></i>1,000</span></div>
-        </div>
-        <p class="legend-note">Lines join regional centers and do not follow roads. Links with 10 or fewer route legs are not shown.</p>
-      </div>
-      <figcaption class="credit">Maps adapted from Xiao, Jaller, Pahwa, and Cunha (2026), Fig. 5, CC BY-NC 4.0. Cropped to the mid- and long-haul corridor scenario at 80 percent battery-electric trucks; panel labels removed; legend redrawn.</figcaption>
     </figure>
+    <div class="legend f-legend">
+      <p class="legend-title">Battery-electric share of route legs on each link</p>
+      <div class="ramp ramp-cividis"></div>
+      <div class="ticks"><span class="start" style="left:0">0</span><span style="left:50%">50%</span><span class="end" style="left:100%">100%</span></div>
+      <p class="legend-title" style="margin-top:0.7rem">Line width: route legs between regions</p>
+      <div class="widths"><span><i style="height:3px"></i>25</span><span><i style="height:6px"></i>100</span><span><i style="height:10px"></i>500</span><span><i style="height:13px"></i>1,000</span></div>
+      <p class="legend-note">Lines join regional centers and do not follow roads. Links with 10 or fewer route legs are not shown.</p>
+    </div>
+    <p class="credit f-credit" id="charging-credit">Maps adapted from Xiao, Jaller, Pahwa, and Cunha (2026), Fig. 5, CC BY-NC 4.0. Cropped to the mid- and long-haul corridor scenario at 80 percent battery-electric trucks; panel labels removed; legend redrawn.</p>
   </div>
 </section>
 
 <section class="ref" id="publications" aria-labelledby="h-pubs">
-  <div class="wrap">
-    <h2 id="h-pubs">Publications</h2>
-    <div class="filters" role="group" aria-label="Filter publications by topic">
+  <div class="wrap ref-grid">
+    <div class="ref-head">
+      <h2 id="h-pubs">Publications</h2>
+      <div class="filters" role="group" aria-label="Filter publications by topic">
       <button type="button" data-topic="all" aria-pressed="true">All</button>
       <button type="button" data-topic="curb" aria-pressed="false">Curb and parking</button>
       <button type="button" data-topic="land" aria-pressed="false">Logistics and land use</button>
       <button type="button" data-topic="ev" aria-pressed="false">Electric trucks</button>
       <button type="button" data-topic="safety" aria-pressed="false">Safety and access</button>
     </div>
-
+    </div>
+    <div class="ref-body">
     <div class="group">
       <h3>Journal articles</h3>
       <ul class="rows">
@@ -699,7 +728,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
           </div>
         </li>
       </ul>
-      <p class="note" style="margin-top:1rem">* Corresponding author</p>
+      <p class="note">* Corresponding author</p>
     </div>
 
     <div class="group">
@@ -811,10 +840,13 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 </section>
 
 <section class="ref" id="projects" aria-labelledby="h-projects">
-  <div class="wrap">
-    <h2 id="h-projects">Projects</h2>
-    <p class="ref-lead">Co-Principal Investigator or Co-Investigator on three funded grants and Postdoctoral Researcher on three additional funded projects from the U.S. Department of Transportation, the California Department of Transportation (Caltrans), and the Volvo Research and Educational Foundations.</p>
-    <ul class="rows group">
+  <div class="wrap ref-grid">
+    <div class="ref-head">
+      <h2 id="h-projects">Projects</h2>
+      <p class="ref-note">Co-Principal Investigator or Co-Investigator on three funded grants and Postdoctoral Researcher on three additional funded projects from the U.S. Department of Transportation, the California Department of Transportation (Caltrans), and the Volvo Research and Educational Foundations.</p>
+    </div>
+    <div class="ref-body">
+      <ul class="rows">
       <li>
         <span class="when">From 2027</span>
         <div class="what">
@@ -864,12 +896,16 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
         </div>
       </li>
     </ul>
+    </div>
   </div>
 </section>
 
 <section class="ref" id="teaching" aria-labelledby="h-teaching">
-  <div class="wrap">
-    <h2 id="h-teaching">Teaching</h2>
+  <div class="wrap ref-grid">
+    <div class="ref-head">
+      <h2 id="h-teaching">Teaching</h2>
+    </div>
+    <div class="ref-body">
     <div>
       <h3>Teaching interests</h3>
       <ul class="interests">
@@ -880,7 +916,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
         <li>Transportation, energy, and the environment</li>
       </ul>
     </div>
-    <div class="group">
+    <div>
       <h3>Experience</h3>
       <ul class="rows">
         <li>
@@ -899,25 +935,25 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
         </li>
       </ul>
     </div>
-    <div class="group">
+    <div>
       <h3>Research supervision</h3>
-      <p class="ref-lead">I supervise three graduate research assistants at USC with Genevieve Giuliano and Marlon Boarnet: two on the curb digital twin projects and one on the warehousing project. I also led the 2026 recruitment for these positions.</p>
+      <p class="prose">I supervise three graduate research assistants at USC with Genevieve Giuliano and Marlon Boarnet: two on the curb digital twin projects and one on the warehousing project. I also led the 2026 recruitment for these positions.</p>
     </div>
   </div>
 </section>
 
 <section class="ref" id="about" aria-labelledby="h-about">
-  <div class="wrap">
-    <h2 id="h-about">About</h2>
-    <div class="about">
-      <img class="about-photo" src="photo.jpg" width="480" height="480" alt="Portrait of Runhua (Ivan) Xiao">
-      <div class="about-text">
+  <div class="wrap ref-grid">
+    <div class="ref-head">
+      <h2 id="h-about">About</h2>
+    </div>
+    <div class="ref-body">
+      <div class="prose">
         <p>I study urban freight and its effects on city streets, land use, and the electric grid. My research covers curb management and urban deliveries, warehouse zoning and industrial land use, and charging infrastructure for electric trucks.</p>
         <p>I build quantitative models with vehicle routing optimization, traffic microsimulation, spatial econometrics, machine learning, and language-model text extraction. The data come from vehicle GPS trajectories, curb inventories, zoning codes, and property records.</p>
         <p>At USC I work with Genevieve Giuliano and Marlon Boarnet. I received my Ph.D. in Civil and Environmental Engineering from the University of California, Davis in 2025, advised by Miguel Jaller.</p>
       </div>
-    </div>
-    <div class="group">
+      <div>
       <h3>Education</h3>
       <ul class="rows">
         <li>
@@ -944,7 +980,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
         </li>
       </ul>
     </div>
-    <div class="group" id="contact">
+      <div id="contact">
       <h3>Contact</h3>
       <dl class="contact">
         <dt>Email</dt>
@@ -960,6 +996,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
         <dt>Office</dt>
         <dd>Sol Price School of Public Policy, University of Southern California, Los Angeles, California</dd>
       </dl>
+    </div>
     </div>
   </div>
 </section>
@@ -983,9 +1020,9 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 
   /* ---------- Scroll zoom: street, city, region ---------- */
   const zoom = $('.zoom');
-  const zoomMQ = matchMedia('(min-width: 761px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
+  const zoomMQ = matchMedia('(min-width: 761px) and (min-height: 600px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference)');
   if (zoom) {
-    const svg = $('.zoom-svg', zoom), pin = $('.zoom-pin', zoom);
+    const svg = $('.zoom-svg', zoom), pin = $('.zoom-pin', zoom), stage = $('.zoom-stage', zoom);
     const el = id => document.getElementById(id);
     const L = { zr: el('zr'), zc: el('zc'), zs: el('zs'), zbr: el('zbr'), zbc: el('zbc'), zar: el('zar'), zac: el('zac'), zas: el('zas') };
     const steps = $$('.zoom-steps button', zoom), caps = $$('.zoom-captions p', zoom), fill = $('.zoom-track span', zoom);
@@ -1026,11 +1063,22 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
         caps.forEach((c, i) => c.classList.toggle('is-on', i === step));
       }
     };
+    // While pinned, the stage sits in the middle of the screen. Before it pins it rides up
+    // under the opening, and after it unpins it rides down onto the next section, so the
+    // centring space does not show as a gap.
+    const settle = () => {
+      const cs = getComputedStyle(pin), nav = $('.nav').offsetHeight;
+      const slack = Math.max(0, (pin.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - stage.offsetHeight) / 2);
+      const r = zoom.getBoundingClientRect(), span = Math.max(1, 2 * slack);
+      const before = r.top - nav, after = nav + pin.offsetHeight - r.bottom;
+      const y = before > 0 ? -slack * clamp(before / span) : after > 0 ? slack * clamp(after / span) : 0;
+      stage.style.transform = Math.abs(y) < 0.5 ? '' : `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    };
     let queued = false;
     const onScroll = () => {
       if (queued || !zoomMQ.matches) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; draw(progress()); });
+      requestAnimationFrame(() => { queued = false; draw(progress()); settle(); });
     };
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
@@ -1081,7 +1129,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
   }
 
   /* ---------- Parking: measured vs estimated ---------- */
-  const pf = $('.parking-fig');
+  const pf = $('#finding-parking');
   if (pf) {
     const box = $('.compare', pf), range = $('.compare-range', pf), ticks = $('[data-ticks]', pf);
     const est = $('.is-estimated', pf), meas = $('.is-measured', pf);
@@ -1132,7 +1180,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
     buttons.forEach(b => b.addEventListener('click', () => {
       const t = b.dataset.topic;
       buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      $$('.group', pubs).forEach(g => {
+      $$('.ref-body > .group', pubs).forEach(g => {
         let shown = 0;
         $$('.rows > li', g).forEach(li => {
           const on = t === 'all' || li.dataset.topics.split(' ').includes(t);
