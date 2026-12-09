@@ -6,6 +6,9 @@
 <title>Runhua (Ivan) Xiao</title>
 <meta name="description" content="Runhua (Ivan) Xiao, Postdoctoral Scholar–Research Associate at the USC Sol Price School of Public Policy. Research on urban freight at three scales: curb management, parking and land use, and electric truck charging.">
 <link rel="canonical" href="https://ivanrxiao.github.io/">
+<link rel="alternate" hreflang="en" href="https://ivanrxiao.github.io/">
+<link rel="alternate" hreflang="zh-CN" href="https://ivanrxiao.github.io/zh/">
+<link rel="alternate" hreflang="x-default" href="https://ivanrxiao.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Runhua (Ivan) Xiao">
 <meta property="og:description" content="Urban freight research at three scales: the curb, the city, and the region.">
@@ -89,6 +92,8 @@ a:hover { color: var(--blue-deep); text-decoration-color: currentColor; }
   font-weight: 700; font-size: 0.9rem; line-height: 1; padding: 0.5rem 0.95rem 0.42rem; border-radius: 999px;
 }
 .nav-cv:hover { color: #fff; background: var(--blue-deep); }
+.nav-lang { flex: none; color: var(--slate); text-decoration: none; font-size: 0.95rem; }
+.nav-lang:hover { color: var(--ink); }
 
 /* ---------- Opening: name and text on the left, portrait on the right ---------- */
 .hero {
@@ -330,7 +335,8 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
 
 @media (max-width: 760px) {
   .nav-links { display: none; }
-  .nav-cv { margin-left: auto; }
+  .nav-in { gap: 1.25rem; }
+  .nav-lang { margin-left: auto; }
   .rows > li, .contact { grid-template-columns: minmax(0, 1fr); row-gap: 0.1rem; }
   .contact dd { margin-bottom: 0.6rem; }
   .readout dd { font-size: 1.4rem; }
@@ -367,6 +373,7 @@ footer .wrap { padding-top: 1.5rem; padding-bottom: 3rem; display: grid; gap: 0.
       <a href="#teaching">Teaching</a>
       <a href="#about">About</a>
     </nav>
+    <a class="nav-lang" href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
     <a class="nav-cv" href="Runhua_Xiao_CV.pdf" target="_blank" rel="noopener">CV</a>
   </div>
 </header>
